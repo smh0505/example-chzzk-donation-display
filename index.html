@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Example Chzzk Donation Display</title>
+  </head>
+  <body>
+    <button onclick="addTier1()">Tier 1</button>
+    <button onclick="addTier2()">Tier 2</button>
+    <ul id="donation-list"></ul>
+
+    <style>
+      ul {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        width: 440px;
+        list-style-type: none;
+        padding: 0;
+      }
+
+      li {
+        box-sizing: border-box;
+        width: 100%;
+        padding: 1rem;
+        margin-bottom: 0.5rem;
+        border: 1px solid #ddd;
+        background-color: #f8f8f8;
+        text-align: center;
+        /* Add transition for the morph effect on the background */
+        transition: background-color 0.5s ease-in-out;
+      }
+
+      /* Style the first item and the item that is becoming the first */
+      #donation-list li:first-child,
+      .becoming-first {
+        background-color: #e0f7fa; /* Highlight color for the current item */
+        font-weight: bold;
+      }
+
+      .fade-out-up {
+        animation: fadeOutUp 0.5s ease-in forwards;
+      }
+
+      @keyframes fadeOutUp {
+        from {
+          opacity: 1;
+          transform: translateY(0);
+        }
+        to {
+          opacity: 0;
+          transform: translateY(-20px);
+        }
+      }
+
+      .fade-in-up {
+        animation: fadeInUp 0.5s ease-out;
+      }
+
+      @keyframes fadeInUp {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+
+    <script>
+      const listDisplay = document.getElementById("donation-list");
+      let current = "";
+      const tier1 = [];
+      const tier2 = [];
+      let interval = 0;
+
+      function drawList() {
+        let listHTML = "";
+        if (current !== "") {
+          listHTML += `<li>${current}</li>`;
+        }
+        tier2.forEach((item) => (listHTML += `<li>${item}</li>`));
+        tier1.forEach((item) => (listHTML += `<li>${item}</li>`));
+        listDisplay.innerHTML = listHTML;
+      }
+
+      function addTier1() {
+        tier1.push(`Tier 1 ${crypto.randomUUID()}`);
+        const isFirstItem = current === "";
+
+        if (isFirstItem) {
+          current = tier1.splice(0, 1)[0];
+          begin();
+        }
+
+        drawList();
+
+        // Find the newly added item and apply the animation.
+        const newItem = isFirstItem
+          ? listDisplay.firstElementChild
+          : listDisplay.lastElementChild;
+
+        if (newItem) {
+          newItem.classList.add("fade-in-up");
+          // Clean up the class after the animation finishes.
+          newItem.addEventListener(
+            "animationend",
+            () => newItem.classList.remove("fade-in-up"),
+            { once: true }
+          );
+        }
+      }
+
+      function addTier2() {
+        tier2.push(`Tier 2 ${crypto.randomUUID()}`);
+        const isFirstItem = current === "";
+
+        if (isFirstItem) {
+          current = tier2.splice(0, 1)[0];
+          begin();
+        }
+
+        const tier2Count = tier2.length;
+        drawList();
+
+        // Find the newly added item and apply the animation.
+        const newItem = isFirstItem
+          ? listDisplay.firstElementChild
+          : listDisplay.querySelector(`li:nth-child(${1 + tier2Count})`);
+
+        if (newItem) {
+          newItem.classList.add("fade-in-up");
+          newItem.addEventListener(
+            "animationend",
+            () => newItem.classList.remove("fade-in-up"),
+            { once: true }
+          );
+        }
+      }
+
+      function nextItem() {
+        // Prioritize Tier 2, then Tier 1
+        if (tier2.length > 0) {
+          current = tier2.splice(0, 1)[0];
+        } else if (tier1.length > 0) {
+          current = tier1.splice(0, 1)[0];
+        } else {
+          // No more items in the queue
+          current = "";
+          clearInterval(interval);
+        }
+        drawList();
+      }
+
+      function begin() {
+        // Clear any existing interval to prevent duplicates
+        clearInterval(interval);
+
+        interval = setInterval(() => {
+          const topItem = listDisplay.querySelector("li:first-child");
+          const secondItem = listDisplay.querySelector("li:nth-child(2)");
+
+          if (topItem) {
+            const itemHeight = topItem.offsetHeight;
+            const marginBottom = parseFloat(getComputedStyle(topItem).marginBottom);
+            const totalHeightToRemove = itemHeight + marginBottom;
+
+            // 1. Trigger the fade-out animation on the top item.
+            topItem.classList.add("fade-out-up");
+
+            // 2. Trigger the morph animation on the second item if it exists.
+            if (secondItem) {
+              secondItem.classList.add("becoming-first");
+            }
+
+            // 3. Simultaneously, animate the entire list moving up to fill the space.
+            listDisplay.style.transition = "margin-top 0.5s ease-in-out";
+            listDisplay.style.marginTop = `-${totalHeightToRemove}px`;
+
+            // 4. After 500ms, when animations are complete, reset and redraw the list.
+            setTimeout(() => {
+              // Disable transitions for an instant style reset before redrawing.
+              listDisplay.style.transition = "none";
+              listDisplay.style.marginTop = "0";
+
+              nextItem();
+              // Clean up the inline style so the transition can be set again on the next cycle.
+              listDisplay.style.transition = "";
+            }, 500); // This timeout matches the animation duration.
+          } else {
+            clearInterval(interval);
+          }
+        }, 5000);
+      }
+    </script>
+  </body>
+</html>
