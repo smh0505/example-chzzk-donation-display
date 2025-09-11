@@ -1,0 +1,53 @@
+#donation-list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 400px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+#donation-list li {
+  width: 100%;
+  padding-block: 1rem;
+  text-align: center;
+  transition: font-size 0.5s ease-in-out;
+  white-space: nowrap;
+}
+
+#donation-list li:first-child,
+.becoming-first {
+  font-size: 1.5rem;
+}
+
+#donation-list li.fade-out-up {
+  animation: fadeOutUp 0.2s ease-in forwards;
+  font-size: 1rem;
+}
+
+#donation-list li.fade-in-up {
+  animation: fadeInUp 0.2s ease-out forwards;
+}
+
+@keyframes fadeOutUp {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-1rem);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(1rem);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
